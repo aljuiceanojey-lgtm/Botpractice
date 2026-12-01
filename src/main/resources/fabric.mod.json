@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "cpvp_bot_mod",
+  "version": "1.0.0",
+  "name": "CPvP Bot & Kit Mod",
+  "description": "Immortal Totem Bot and CPvP + Mace Kit Menu",
+  "authors": ["You"],
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.cpvp.CpvpMod"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
