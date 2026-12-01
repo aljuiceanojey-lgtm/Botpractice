@@ -30,7 +30,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
-import net.minecraft.util.Unit;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -40,7 +39,7 @@ public class CpvpMod implements ModInitializer {
     @Override
     public void onInitialize() {
 
-        // 1. Infinite Totems for Bot1 (Refills every tick when popped)
+        // 1. Infinite Totems for Bot1
         ServerTickEvents.END_WORLD_TICK.register(world -> {
             for (Entity entity : world.iterateEntities()) {
                 if (entity instanceof HuskEntity bot && entity.getCommandTags().contains("cpvp_bot")) {
@@ -54,10 +53,9 @@ public class CpvpMod implements ModInitializer {
             }
         });
 
-        // 2. Register Commands: /spawn bot1, /remove, /kit
+        // 2. Commands: /spawn bot1, /remove, /kit
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
 
-            // /spawn bot1
             dispatcher.register(CommandManager.literal("spawn")
                 .then(CommandManager.literal("bot1")
                     .executes(context -> {
@@ -70,7 +68,6 @@ public class CpvpMod implements ModInitializer {
                 )
             );
 
-            // /remove
             dispatcher.register(CommandManager.literal("remove")
                 .executes(context -> {
                     ServerWorld world = context.getSource().getWorld();
@@ -88,7 +85,6 @@ public class CpvpMod implements ModInitializer {
                 })
             );
 
-            // /kit
             dispatcher.register(CommandManager.literal("kit")
                 .executes(context -> {
                     ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
@@ -110,7 +106,6 @@ public class CpvpMod implements ModInitializer {
         bot.setPersistent();
         bot.setSilent(true);
 
-        // Doesn't walk or attack, but still takes crystal & mace knockback
         bot.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, -1, 255, false, false));
         bot.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, -1, 255, false, false));
 
@@ -134,7 +129,6 @@ public class CpvpMod implements ModInitializer {
     private void openKitMenu(ServerPlayerEntity player, ServerWorld world) {
         SimpleInventory guiInventory = new SimpleInventory(27);
 
-        // End Crystal Logo in the middle of the chest (Slot 13)
         ItemStack crystalLogo = new ItemStack(Items.END_CRYSTAL);
         crystalLogo.set(DataComponentTypes.CUSTOM_NAME, Text.literal("Crystal + Mace Kit").formatted(Formatting.LIGHT_PURPLE, Formatting.BOLD));
         guiInventory.setStack(13, crystalLogo);
@@ -163,7 +157,6 @@ public class CpvpMod implements ModInitializer {
 
         RegistryEntryLookup<Enchantment> enchants = world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT);
 
-        // Full Netherite Armor
         player.equipStack(EquipmentSlot.HEAD, createArmor(Items.NETHERITE_HELMET, enchants));
         player.equipStack(EquipmentSlot.CHEST, createArmor(Items.NETHERITE_CHESTPLATE, enchants));
         player.equipStack(EquipmentSlot.LEGS, createArmor(Items.NETHERITE_LEGGINGS, enchants));
@@ -171,21 +164,19 @@ public class CpvpMod implements ModInitializer {
         boots.addEnchantment(enchants.getOrThrow(Enchantments.FEATHER_FALLING), 4);
         player.equipStack(EquipmentSlot.FEET, boots);
 
-        // Weapons & Tools
         ItemStack sword = new ItemStack(Items.NETHERITE_SWORD);
-        sword.set(DataComponentTypes.UNBREAKABLE, Unit.INSTANCE);
         sword.addEnchantment(enchants.getOrThrow(Enchantments.SHARPNESS), 5);
+        sword.addEnchantment(enchants.getOrThrow(Enchantments.UNBREAKING), 255);
 
         ItemStack mace = new ItemStack(Items.MACE);
-        mace.set(DataComponentTypes.UNBREAKABLE, Unit.INSTANCE);
         mace.addEnchantment(enchants.getOrThrow(Enchantments.DENSITY), 5);
         mace.addEnchantment(enchants.getOrThrow(Enchantments.WIND_BURST), 3);
+        mace.addEnchantment(enchants.getOrThrow(Enchantments.UNBREAKING), 255);
 
         ItemStack pickaxe = new ItemStack(Items.NETHERITE_PICKAXE);
-        pickaxe.set(DataComponentTypes.UNBREAKABLE, Unit.INSTANCE);
         pickaxe.addEnchantment(enchants.getOrThrow(Enchantments.EFFICIENCY), 5);
+        pickaxe.addEnchantment(enchants.getOrThrow(Enchantments.UNBREAKING), 255);
 
-        // Hotbar
         inv.setStack(0, sword);
         inv.setStack(1, new ItemStack(Items.END_CRYSTAL, 64));
         inv.setStack(2, new ItemStack(Items.OBSIDIAN, 64));
@@ -196,10 +187,8 @@ public class CpvpMod implements ModInitializer {
         inv.setStack(7, new ItemStack(Items.GOLDEN_APPLE, 64));
         inv.setStack(8, new ItemStack(Items.ENDER_PEARL, 16));
 
-        // Offhand Totem
         player.setStackInHand(Hand.OFF_HAND, new ItemStack(Items.TOTEM_OF_UNDYING));
 
-        // Inventory Extras + Totems
         inv.setStack(9, pickaxe);
         inv.setStack(10, new ItemStack(Items.END_CRYSTAL, 64));
         inv.setStack(11, new ItemStack(Items.OBSIDIAN, 64));
@@ -213,8 +202,8 @@ public class CpvpMod implements ModInitializer {
 
     private ItemStack createArmor(Item item, RegistryEntryLookup<Enchantment> enchants) {
         ItemStack stack = new ItemStack(item);
-        stack.set(DataComponentTypes.UNBREAKABLE, Unit.INSTANCE);
         stack.addEnchantment(enchants.getOrThrow(Enchantments.PROTECTION), 4);
+        stack.addEnchantment(enchants.getOrThrow(Enchantments.UNBREAKING), 255);
         return stack;
     }
-                                       }
+}
