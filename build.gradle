@@ -1,0 +1,44 @@
+buildscript {
+    repositories {
+        maven { url = 'https://maven.fabricmc.net/' }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+    dependencies {
+        classpath 'net.fabricmc:fabric-loom:+'
+    }
+}
+
+apply plugin: 'fabric-loom'
+
+def mcVersion = "1.21.11"
+
+def getYarn(String mc) {
+    def xml = new URL("https://maven.fabricmc.net/net/fabricmc/yarn/maven-metadata.xml").text
+    return (xml =~ /<version>(\Q${mc}\E\+build\.\d+)<\/version>/).collect { it[1] }.last()
+}
+
+def getFabricApi(String mc) {
+    def xml = new URL("https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml").text
+    return (xml =~ /<version>([^<]+\+\Q${mc}\E)<\/version>/).collect { it[1] }.last()
+}
+
+version = "1.0.0"
+group = "com.cpvp"
+
+base {
+    archivesName = "cpvp-bot-mod"
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${mcVersion}"
+    mappings "net.fabricmc:yarn:${getYarn(mcVersion)}:v2"
+    modImplementation "net.fabricmc:fabric-loader:+"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${getFabricApi(mcVersion)}"
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
